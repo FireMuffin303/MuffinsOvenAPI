@@ -1,5 +1,6 @@
 package net.firemuffin303.muffinsmcapi.fabric.mixin.registration;
 
+import net.firemuffin303.muffinsmcapi.impl.registration.RegistryHolder;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import org.jetbrains.annotations.Nullable;
@@ -16,5 +17,19 @@ public class HolderReference<T> {
     @Override
     public int hashCode() {
         return this.key.hashCode();
+    }
+
+    @Unique
+    @Override
+    public boolean equals(Object obj) {
+        if(super.equals(obj)){
+            return true;
+        }
+
+        if(obj instanceof RegistryHolder<?> registryHolder){
+            return registryHolder.unwrapKey().orElse(null) == this.key;
+        }
+
+        return super.equals(obj);
     }
 }
