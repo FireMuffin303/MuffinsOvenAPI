@@ -10,7 +10,8 @@
     "dripstone.PointedDripstoneBlockMixin",
     "extension.bonemeal.BonemealItemMixin",
     "recipebook.RecipeBookSettingsMixin",
-    "registration.HolderReference"
+    "registration.HolderReference",
+    "registration.ItemStackMixin"
   ],
   "mixinextras": {
     "minVersion": "0.5.0-rc.1"

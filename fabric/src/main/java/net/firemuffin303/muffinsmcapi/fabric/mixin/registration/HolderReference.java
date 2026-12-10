@@ -9,9 +9,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Holder.Reference.class)
-public class HolderReference<T> {
+public abstract class HolderReference<T> {
 
     @Shadow @Nullable private ResourceKey<T> key;
+
+    @Shadow public abstract ResourceKey<T> key();
 
     @Unique
     @Override
@@ -27,7 +29,7 @@ public class HolderReference<T> {
         }
 
         if(obj instanceof RegistryHolder<?> registryHolder){
-            return registryHolder.unwrapKey().orElse(null) == this.key;
+            return registryHolder.unwrapKey().orElse(null) == this.key();
         }
 
         return super.equals(obj);
