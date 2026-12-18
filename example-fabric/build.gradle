@@ -26,11 +26,14 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 
+    /*
     if(project.recipe_overlay == "jei"){
         modRuntimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${project.jei_version}")
     }else if(project.recipe_overlay =="emi"){
-        modImplementation("dev.emi:emi-fabric:${project.emi_version}")
+        modRuntimeOnly("dev.emi:emi-fabric:${project.emi_version}")
     }
+
+     */
 
     modImplementation("com.terraformersmc:modmenu:${project.modmenu_version}")
 
