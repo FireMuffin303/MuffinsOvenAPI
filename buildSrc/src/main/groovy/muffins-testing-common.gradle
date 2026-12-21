@@ -1,0 +1,18 @@
+plugins {
+    id 'multiloader-common'
+}
+
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$testing_group:${base.archivesName.get()}:$version")
+        capability("$testing_group:$testing_mod_id-${project.name}-${minecraft_version}:$version")
+        capability("$testing_group:$testing_mod_id:$version")
+    }
+    publishing.publications.configureEach {
+        suppressPomMetadataWarningsFor(variant)
+    }
+}
+
+base {
+    archivesName = "${testing_mod_id}-${project.name}-${minecraft_version}"
+}
