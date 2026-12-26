@@ -1,0 +1,5 @@
+classTweaker  v1  official
+accessible class net/minecraft/world/level/block/PointedDripstoneBlock$FluidInfo
+accessible method net/minecraft/world/level/block/SpeleothemBlock findTip (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;IZ)Lnet/minecraft/core/BlockPos;
+accessible method net/minecraft/world/level/block/PointedDripstoneBlock canDripThrough (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
+accessible method net/minecraft/world/level/block/SpeleothemBlock findBlockVertical (Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction$AxisDirection;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;I)Ljava/util/Optional;
