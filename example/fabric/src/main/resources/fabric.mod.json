@@ -16,7 +16,7 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "net.firemuffin303.testingGround.TestingGroundMod"
+      "net.firemuffin303.testingGround.TestingGroundFabricMod"
     ]
   },
   "mixins": [

@@ -3,10 +3,10 @@ plugins{
 }
 
 configurations {
-    commonJava{
+    testingCommonJava{
         canBeResolved = true
     }
-    commonResources{
+    testingCommonResource{
         canBeResolved = true
     }
 }
@@ -18,28 +18,29 @@ dependencies {
             requireCapability "$testing_group:$testing_mod_id"
         }
     }
-    commonJava project(path: ':example:example-common', configuration: 'commonJava')
-    commonResources project(path: ':example:example-common', configuration: 'commonResources')
+    testingCommonJava project(path: ':example:example-common', configuration: 'testingCommonJava')
+    testingCommonResource project(path: ':example:example-common', configuration: 'testingCommonResource')
 }
 
 tasks.named('compileJava', JavaCompile) {
-    dependsOn(configurations.commonJava)
-    source(configurations.commonJava)
+    dependsOn(configurations.testingCommonJava)
+    source(configurations.testingCommonJava)
 }
 
 processResources {
-    dependsOn(configurations.commonResources)
-    from(configurations.commonResources)
+    dependsOn(configurations.testingCommonResource)
+    from(configurations.testingCommonResource)
 }
 
 tasks.named('javadoc', Javadoc).configure {
-    dependsOn(configurations.commonJava)
-    source(configurations.commonJava)
+    dependsOn(configurations.testingCommonJava)
+    source(configurations.testingCommonJava)
 }
 
 tasks.named('sourcesJar', Jar) {
-    dependsOn(configurations.commonJava)
-    from(configurations.commonJava)
-    dependsOn(configurations.commonResources)
-    from(configurations.commonResources)
+    dependsOn(configurations.testingCommonJava)
+    from(configurations.testingCommonJava)
+    dependsOn(configurations.testingCommonResource)
+    from(configurations.testingCommonResource)
 }
+

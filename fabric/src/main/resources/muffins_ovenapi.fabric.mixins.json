@@ -4,8 +4,10 @@
   "package": "net.firemuffin303.ovenAPI.mixin",
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+  ],
   "client": [
+    "api.modelRenderState.FPSHandAndItemsRendererMixin"
   ],
   "server": [],
   "injectors": {

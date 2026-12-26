@@ -16,7 +16,7 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-          "net.firemuffin303.ovenAPI.ExampleMod"
+          "net.firemuffin303.ovenAPI.OvenAPIFabricMod"
         ]
     },
     "mixins": [

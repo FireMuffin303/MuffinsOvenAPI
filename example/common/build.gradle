@@ -3,7 +3,23 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+configurations {
+    commonJava{
+        canBeResolved = true
+    }
+    commonResources{
+        canBeResolved = true
+    }
 
+    testingCommonJava{
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    testingCommonResource{
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
 
 neoForge {
     neoFormVersion = neo_form_version
@@ -24,22 +40,17 @@ dependencies {
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
 
-    implementation(project(':common')) {
+    compileOnly(project(':common')) {
         capabilities {
             requireCapability "$group:$mod_id"
         }
     }
 }
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+//sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
-configurations {
-    commonJava {
-        canBeResolved = false
-        canBeConsumed = true
-    }
-    commonResources {
-        canBeResolved = false
-        canBeConsumed = true
-    }
+artifacts {
+    testingCommonJava sourceSets.main.java.sourceDirectories.singleFile
+    testingCommonResource sourceSets.main.resources.sourceDirectories.singleFile
 }
+

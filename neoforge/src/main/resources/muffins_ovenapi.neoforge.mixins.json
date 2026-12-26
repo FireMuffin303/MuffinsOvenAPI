@@ -5,9 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
+    "api.modelRenderState.FPSHandAndItemsRendererMixin"
   ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "mixinextras": {"minVersion": "0.5.5"}
 }

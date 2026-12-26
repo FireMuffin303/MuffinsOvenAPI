@@ -4,7 +4,11 @@
   "package": "net.firemuffin303.ovenAPI.mixin",
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_18",
-  "mixins": [],
+  "mixins": [
+    "dripstone.PointedDripstoneBlockMixin",
+    "modelRenderState.HumanoidModelMixin",
+    "travelState.LivingEntityMixin"
+  ],
   "client": [
   ],
   "server": [],
