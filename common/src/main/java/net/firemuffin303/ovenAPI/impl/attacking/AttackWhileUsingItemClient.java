@@ -1,5 +1,6 @@
 package net.firemuffin303.ovenAPI.impl.attacking;
 
+import com.mojang.logging.LogUtils;
 import net.firemuffin303.ovenAPI.network.AttackWhileUsingItemPacket;
 import net.firemuffin303.ovenAPI.network.CommonPacketRegistryHelper;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,7 +17,7 @@ public class AttackWhileUsingItemClient {
     @InternalApi
     public static void startAttack(LocalPlayer player){
         if(player.isSpectator()) return;
-
+        
         Level level = player.level();
         InteractionHand interactionHand = player.getUsedItemHand();
         ItemStack itemStack = player.getUseItem();

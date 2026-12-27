@@ -1,16 +1,22 @@
 package net.firemuffin303.testingGround;
 
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneBehaviorRegistry;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneStateFluid;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneTransferBehavior;
 import net.firemuffin303.ovenAPI.api.modelRender.ModelRenderStateRegistry;
 import net.firemuffin303.ovenAPI.api.travelState.TravelState;
 import net.firemuffin303.ovenAPI.api.travelState.TravelStateRegistry;
+import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
 import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
 import net.firemuffin303.testingGround.registry.ModBlocks;
 import net.firemuffin303.testingGround.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,6 +40,19 @@ import java.util.OptionalDouble;
 public class TestingGroundMod {
     public static final String MODID = "muffins_tg";
 
+    public static final Identifier CHARGE_TIMER = DataAttachment.create(Identifier.fromNamespaceAndPath(MODID,"charge_timer"),
+            new DataAttachment.Builder<>(0).persistent(Codec.INT).sync(new StreamCodec<RegistryFriendlyByteBuf, Integer>() {
+        @Override
+        public Integer decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+            return registryFriendlyByteBuf.readInt();
+        }
+
+        @Override
+        public void encode(RegistryFriendlyByteBuf o, Integer integer) {
+            o.writeInt(integer);
+        }
+    }));
+
     public static void init(){
         ModBlocks.BLOCKS.init();
         ModItems.ITEMS.init();
@@ -42,6 +61,9 @@ public class TestingGroundMod {
             @Override
             public InteractionResult attackWhileUsingItem(Level level, Player player, InteractionHand hand, ItemStack usingItem, int remainingTicks, int tickUsingItem) {
                 if(usingItem.is(Items.SHIELD) && tickUsingItem >= 20){
+
+                    int value = (int)DataAttachment.getData(player,CHARGE_TIMER).getOrDefault(0);
+                    DataAttachment.setData(player,CHARGE_TIMER,value + 20);
 
                     player.setDeltaMovement(player.getDeltaMovement().add(Vec3.Y_AXIS));
                     if(player instanceof ServerPlayer serverPlayer){
@@ -67,6 +89,20 @@ public class TestingGroundMod {
             @Override
             public void travel(LivingEntity livingEntity, Vec3 input) {
                 livingEntity.move(MoverType.SELF,livingEntity.getDeltaMovement().add(new Vec3(0,0.1f,0)));
+            }
+        });
+
+        TravelStateRegistry.register(new TravelState() {
+            @Override
+            public boolean shouldTravel(LivingEntity livingEntity, Vec3 input) {
+                return (int) DataAttachment.getData(livingEntity,CHARGE_TIMER).getOrDefault(0) > 0;
+            }
+
+            @Override
+            public void travel(LivingEntity livingEntity, Vec3 input) {
+                livingEntity.move(MoverType.SELF,livingEntity.getDeltaMovement().add(new Vec3(0,0.1f,0)));
+                int value = (int) DataAttachment.getData(livingEntity,CHARGE_TIMER).getOrDefault(0);
+                DataAttachment.setData(livingEntity,CHARGE_TIMER,value - 1);
             }
         });
 

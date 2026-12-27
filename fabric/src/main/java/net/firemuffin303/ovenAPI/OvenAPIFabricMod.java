@@ -15,7 +15,6 @@ public class OvenAPIFabricMod implements ModInitializer {
     @Override
     public void onInitialize() {
         // Use Fabric to bootstrap the Common mod.
-        Constants.LOG.info("Hello Fabric world!");
         MuffinsOvenAPICommon.init();
 
         CommonPacketRegistryHelper.initialClientToServerPacket(new CommonPacketRegistryHelper.ClientToServerPacketInfo() {
@@ -27,6 +26,9 @@ public class OvenAPIFabricMod implements ModInitializer {
                 });
             }
         });
+
+
+
     }
 
     public static CustomRegistryHelper getCustomRegistryHelper(){

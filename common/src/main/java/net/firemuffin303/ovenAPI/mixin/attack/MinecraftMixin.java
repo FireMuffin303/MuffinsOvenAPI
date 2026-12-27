@@ -1,14 +1,9 @@
 package net.firemuffin303.ovenAPI.mixin.attack;
 
-import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
 import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItemClient;
-import net.firemuffin303.ovenAPI.network.AttackWhileUsingItemPacket;
-import net.firemuffin303.ovenAPI.network.CommonPacketRegistryHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
-import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Debug;
 import org.spongepowered.asm.mixin.Mixin;
