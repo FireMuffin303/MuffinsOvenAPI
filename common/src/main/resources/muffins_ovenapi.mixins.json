@@ -5,11 +5,13 @@
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_18",
   "mixins": [
+    "attack.PlayerMixin",
     "dripstone.PointedDripstoneBlockMixin",
-    "modelRenderState.HumanoidModelMixin",
     "travelState.LivingEntityMixin"
   ],
   "client": [
+    "attack.MinecraftMixin",
+    "modelRenderState.HumanoidModelMixin"
   ],
   "server": [],
   "injectors": {

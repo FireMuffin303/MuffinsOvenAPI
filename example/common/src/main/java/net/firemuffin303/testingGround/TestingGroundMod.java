@@ -6,14 +6,21 @@ import net.firemuffin303.ovenAPI.api.dripstone.DripstoneTransferBehavior;
 import net.firemuffin303.ovenAPI.api.modelRender.ModelRenderStateRegistry;
 import net.firemuffin303.ovenAPI.api.travelState.TravelState;
 import net.firemuffin303.ovenAPI.api.travelState.TravelStateRegistry;
+import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
 import net.firemuffin303.testingGround.registry.ModBlocks;
 import net.firemuffin303.testingGround.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +37,22 @@ public class TestingGroundMod {
     public static void init(){
         ModBlocks.BLOCKS.init();
         ModItems.ITEMS.init();
+
+        AttackWhileUsingItem.register(new AttackWhileUsingItem.AttackWhileUsingItemEvent() {
+            @Override
+            public InteractionResult attackWhileUsingItem(Level level, Player player, InteractionHand hand, ItemStack usingItem, int remainingTicks, int tickUsingItem) {
+                if(usingItem.is(Items.SHIELD) && tickUsingItem >= 20){
+
+                    player.setDeltaMovement(player.getDeltaMovement().add(Vec3.Y_AXIS));
+                    if(player instanceof ServerPlayer serverPlayer){
+                        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+
+                return InteractionResult.FAIL;
+            }
+        });
 
 
         ModelRenderStateRegistry.registerHumanoidRenderer(new NewItemRender());
