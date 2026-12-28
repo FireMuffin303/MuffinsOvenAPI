@@ -13,8 +13,9 @@ import org.apache.logging.log4j.util.InternalApi;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CommonPacketRegistryHelper {
+public class CommonPacketHelper {
     private static final List<ClientPacketBuffer> SERVER_BOUNDS = new ArrayList<>();
+    private static final List<ServerPacketBuffer> CLIENT_BOUNDS = new ArrayList<>();
 
 
     public static <T extends CustomPacketPayload> void registerClientToServerPacket(
@@ -23,6 +24,14 @@ public class CommonPacketRegistryHelper {
             ClientToServerPacketHandler<T> clientToServerPacketHandler
             ){
         SERVER_BOUNDS.add(new ClientPacketBuffer<>(type,codec,clientToServerPacketHandler));
+    }
+
+    public static <T extends CustomPacketPayload> void registerServerToClientPacket(
+            CustomPacketPayload.Type<T> type,
+            StreamCodec<? extends FriendlyByteBuf,T> codec,
+            ServerToClientPacketHandler<T> serverToClientPacketHandler
+    ){
+        CLIENT_BOUNDS.add(new ServerPacketBuffer<>(type,codec,serverToClientPacketHandler));
     }
 
 
@@ -37,15 +46,25 @@ public class CommonPacketRegistryHelper {
 
     //Clientbound
     public static void initialServerToClientPacket(ServerToClientPacketInfo serverToClientPacketInfo){
-
+        CLIENT_BOUNDS.forEach(serverPacketBuffer -> {
+            serverToClientPacketInfo.register(serverPacketBuffer.type,serverPacketBuffer.streamCodec,serverPacketBuffer.handler);
+        });
     }
 
     public static void sendClientToServer(CustomPacketPayload customPacketPayload){
         Services.COMMON_PACKET_HELPER.sendClientToServer(customPacketPayload);
     }
 
+    public static void sendServerToClient(ServerPlayer serverPlayer,CustomPacketPayload customPacketPayload){
+        Services.COMMON_PACKET_HELPER.sendServerToClient(serverPlayer,customPacketPayload);
+    }
+
 
     public record ClientPacketBuffer<T extends CustomPacketPayload,B extends FriendlyByteBuf>(CustomPacketPayload.Type<T> type,StreamCodec<? super B,T> streamCodec,ClientToServerPacketHandler<T> handler){
+
+    }
+
+    public record ServerPacketBuffer<T extends CustomPacketPayload,B extends FriendlyByteBuf>(CustomPacketPayload.Type<T> type,StreamCodec<? super B,T> streamCodec,ServerToClientPacketHandler<T> handler){
 
     }
 
@@ -62,7 +81,7 @@ public class CommonPacketRegistryHelper {
 
     public interface ServerToClientPacketInfo<B extends FriendlyByteBuf>{
         <T extends CustomPacketPayload> void register(CustomPacketPayload.Type<T> type,
-                                                      StreamCodec<? super B, T> streamCodec, ClientToServerPacketHandler<T> clientToServerPacketHandler);
+                                                      StreamCodec<? super B, T> streamCodec, ServerToClientPacketHandler<T> serverToClientPacketHandler);
     }
 
     public interface ServerToClientPacketHandler<T extends CustomPacketPayload>{

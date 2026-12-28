@@ -1,19 +1,31 @@
 package net.firemuffin303.ovenAPI;
 
 
+import com.mojang.brigadier.CommandDispatcher;
+import net.firemuffin303.ovenAPI.api.command.CommandHandler;
+import net.firemuffin303.ovenAPI.api.command.CommandRegistry;
 import net.firemuffin303.ovenAPI.api.registration.OvenRegistration;
 import net.firemuffin303.ovenAPI.api.registration.ResourceRegistry;
-import net.firemuffin303.ovenAPI.network.CommonPacketRegistryHelper;
+import net.firemuffin303.ovenAPI.impl.camera.CameraAPI;
+import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.firemuffin303.ovenAPI.platform.NeoForgeAttachmentHelper;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.MainThreadPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -32,6 +44,8 @@ public class OvenAPINeoforgeMod {
         eventBus.addListener(this::registerObject);
         eventBus.addListener(this::registerCustomRegistryObject);
         eventBus.addListener(this::registerPacket);
+        NeoForge.EVENT_BUS.addListener(this::localPlayerTick);
+        NeoForge.EVENT_BUS.addListener(this::registerCommand);
     }
 
     public void registerObject(RegisterEvent event){
@@ -56,9 +70,9 @@ public class OvenAPINeoforgeMod {
     private void registerPacket(RegisterPayloadHandlersEvent event){
         PayloadRegistrar registrar = event.registrar("1");
 
-        CommonPacketRegistryHelper.initialClientToServerPacket(new CommonPacketRegistryHelper.ClientToServerPacketInfo() {
+        CommonPacketHelper.initialClientToServerPacket(new CommonPacketHelper.ClientToServerPacketInfo() {
             @Override
-            public void register(CustomPacketPayload.Type type, StreamCodec streamCodec, CommonPacketRegistryHelper.ClientToServerPacketHandler clientToServerPacketHandler) {
+            public void register(CustomPacketPayload.Type type, StreamCodec streamCodec, CommonPacketHelper.ClientToServerPacketHandler clientToServerPacketHandler) {
 
                 registrar.playToServer(type,streamCodec, new MainThreadPayloadHandler<>((payload, context) -> {
                     MinecraftServer minecraftServer = context.player().level().getServer();
@@ -69,5 +83,36 @@ public class OvenAPINeoforgeMod {
             }
         });
 
+        CommonPacketHelper.initialServerToClientPacket(new CommonPacketHelper.ServerToClientPacketInfo() {
+            @Override
+            public void register(CustomPacketPayload.Type type, StreamCodec streamCodec, CommonPacketHelper.ServerToClientPacketHandler serverToClientPacketHandler) {
+                registrar.playToClient(type,streamCodec,new MainThreadPayloadHandler<CustomPacketPayload>((payload, context) -> {
+                    Player player = context.player();
+                    Minecraft minecraft = Minecraft.getInstance();
+                    if(minecraft != null && player instanceof LocalPlayer localPlayer){
+                        serverToClientPacketHandler.handle(payload, Minecraft.getInstance(),localPlayer);
+                    }
+                }));
+            }
+        });
+
+    }
+
+    private void registerCommand(RegisterCommandsEvent event){
+        CommandDispatcher<CommandSourceStack> commandSourceStack = event.getDispatcher();
+        CommandBuildContext commandBuildContext = event.getBuildContext();
+        Commands.CommandSelection commandSelection = event.getCommandSelection();
+
+        for(CommandHandler commandHandler : CommandRegistry.getCommandHandlers()){
+            commandHandler.handle(commandSourceStack,commandBuildContext,commandSelection);
+        }
+
+    }
+
+    private void localPlayerTick(PlayerTickEvent.Post event){
+        Player player = event.getEntity();
+        if(player.level().isClientSide()){
+            CameraAPI.tick((LocalPlayer) player);
+        }
     }
 }

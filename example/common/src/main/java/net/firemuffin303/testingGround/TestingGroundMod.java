@@ -1,6 +1,5 @@
 package net.firemuffin303.testingGround;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneBehaviorRegistry;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneStateFluid;
@@ -10,6 +9,8 @@ import net.firemuffin303.ovenAPI.api.travelState.TravelState;
 import net.firemuffin303.ovenAPI.api.travelState.TravelStateRegistry;
 import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
 import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
+import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
+import net.firemuffin303.ovenAPI.network.camera.CameraShakePacket;
 import net.firemuffin303.testingGround.registry.ModBlocks;
 import net.firemuffin303.testingGround.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -20,7 +21,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -65,8 +65,9 @@ public class TestingGroundMod {
                     int value = (int)DataAttachment.getData(player,CHARGE_TIMER).getOrDefault(0);
                     DataAttachment.setData(player,CHARGE_TIMER,value + 20);
 
-                    player.setDeltaMovement(player.getDeltaMovement().add(Vec3.Y_AXIS));
+                    player.setDeltaMovement(player.getDeltaMovement().add(Vec3.Y_AXIS).scale(0.5f));
                     if(player instanceof ServerPlayer serverPlayer){
+                        CommonPacketHelper.sendServerToClient(serverPlayer,new CameraShakePacket(0.8f,1f));
                         serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
                     }
                     return InteractionResult.SUCCESS;

@@ -1,7 +1,7 @@
 package net.firemuffin303.ovenAPI.impl.attacking;
 
 import net.firemuffin303.ovenAPI.network.AttackWhileUsingItemPacket;
-import net.firemuffin303.ovenAPI.network.CommonPacketRegistryHelper;
+import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,10 +26,10 @@ public class AttackWhileUsingItem {
 
     @InternalApi
     public static void init(){
-        CommonPacketRegistryHelper.registerClientToServerPacket(
+        CommonPacketHelper.registerClientToServerPacket(
                 AttackWhileUsingItemPacket.TYPE,
                 AttackWhileUsingItemPacket.CODEC,
-                new CommonPacketRegistryHelper.ClientToServerPacketHandler<AttackWhileUsingItemPacket>() {
+                new CommonPacketHelper.ClientToServerPacketHandler<AttackWhileUsingItemPacket>() {
                     @Override
                     public void handle(AttackWhileUsingItemPacket packet, MinecraftServer server, ServerPlayer sender) {
 

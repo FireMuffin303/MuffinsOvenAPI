@@ -1,8 +1,7 @@
 package net.firemuffin303.ovenAPI.impl.attacking;
 
-import com.mojang.logging.LogUtils;
 import net.firemuffin303.ovenAPI.network.AttackWhileUsingItemPacket;
-import net.firemuffin303.ovenAPI.network.CommonPacketRegistryHelper;
+import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +24,7 @@ public class AttackWhileUsingItemClient {
         int tickUsingItem = player.getTicksUsingItem();
         SwingAnimation swingAnimation = itemStack.getAttackAnimation();
 
-        CommonPacketRegistryHelper.sendClientToServer(new AttackWhileUsingItemPacket(swingAnimation,interactionHand));
+        CommonPacketHelper.sendClientToServer(new AttackWhileUsingItemPacket(swingAnimation,interactionHand));
 
         boolean bl = false;
         for(AttackWhileUsingItem.AttackWhileUsingItemEvent attackWhileUsingItemEvent : AttackWhileUsingItem.EVENTS){
