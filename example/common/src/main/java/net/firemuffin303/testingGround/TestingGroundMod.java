@@ -1,16 +1,21 @@
 package net.firemuffin303.testingGround;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneBehaviorRegistry;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneStateFluid;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneTransferBehavior;
+import net.firemuffin303.ovenAPI.api.goalModify.MobGoalModifyEvent;
+import net.firemuffin303.ovenAPI.api.goalModify.MobGoalModifyRegistry;
 import net.firemuffin303.ovenAPI.api.modelRender.ModelRenderStateRegistry;
 import net.firemuffin303.ovenAPI.api.travelState.TravelState;
 import net.firemuffin303.ovenAPI.api.travelState.TravelStateRegistry;
 import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
 import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
+import net.firemuffin303.ovenAPI.impl.fog.FogEnvironmentRegistry;
 import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.firemuffin303.ovenAPI.network.camera.CameraShakePacket;
+import net.firemuffin303.testingGround.registry.ChargeFogEnvironment;
 import net.firemuffin303.testingGround.registry.ModBlocks;
 import net.firemuffin303.testingGround.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -22,8 +27,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -57,6 +62,8 @@ public class TestingGroundMod {
         ModBlocks.BLOCKS.init();
         ModItems.ITEMS.init();
 
+        FogEnvironmentRegistry.registerFog(new ChargeFogEnvironment());
+
         AttackWhileUsingItem.register(new AttackWhileUsingItem.AttackWhileUsingItemEvent() {
             @Override
             public InteractionResult attackWhileUsingItem(Level level, Player player, InteractionHand hand, ItemStack usingItem, int remainingTicks, int tickUsingItem) {
@@ -77,6 +84,14 @@ public class TestingGroundMod {
             }
         });
 
+        MobGoalModifyRegistry.register(new MobGoalModifyEvent() {
+            @Override
+            public <T extends Mob> void modify(EntityType<T> entityType, GoalSelector goalSelector, GoalSelector targetSelector) {
+                if(entityType == EntityTypes.ZOMBIE){
+                    LogUtils.getLogger().info("{}",goalSelector.getAvailableGoals());
+                }
+            }
+        });
 
         ModelRenderStateRegistry.registerHumanoidRenderer(new NewItemRender());
         ModelRenderStateRegistry.registerFirstPersonRenderer(new NewItemRender());

@@ -72,26 +72,26 @@ public class CameraAPI {
 
     public static void tick(LocalPlayer player){
         OvenCamera ovenCamera = (OvenCamera) DataAttachment.getData(player,CAMERA_SHAKE).getOrDefault(new OvenCamera());
-        if(ovenCamera.startTick > 0 && ovenCamera.endTick > ovenCamera.startTick && player.tickCount < ovenCamera.endTick){
-            float intensity = OvenMath.remap(ovenCamera.startTick,ovenCamera.endTick,ovenCamera.startIntensity,0f,player.tickCount);
-            DataAttachment.setData(player,CAMERA_SHAKE,new OvenCamera(intensity, ovenCamera.startIntensity, ovenCamera.startTick, ovenCamera.endTick));
+        if(ovenCamera.tickTimer() > 0 && ovenCamera.endTick() > ovenCamera.tickTimer() && player.tickCount < ovenCamera.endTick()){
+            float intensity = OvenMath.remap(ovenCamera.tickTimer(), ovenCamera.endTick(), ovenCamera.startIntensity(),0f,player.tickCount);
+            DataAttachment.setData(player,CAMERA_SHAKE,new OvenCamera(intensity, ovenCamera.startIntensity(), ovenCamera.tickTimer(), ovenCamera.endTick()));
         }
     }
 
     public static Vec2 handleShake(float xRot, float yaw, LocalPlayer player) {
         OvenCamera ovenCamera = (OvenCamera) DataAttachment.getData(player,CAMERA_SHAKE).getOrDefault(new OvenCamera());
 
-        if(ovenCamera.startTick > 0 && ovenCamera.endTick > ovenCamera.startTick && player.tickCount < ovenCamera.endTick){
+        if(ovenCamera.tickTimer() > 0 && ovenCamera.endTick() > ovenCamera.tickTimer() && player.tickCount < ovenCamera.endTick()){
             float yRad = yaw * (Mth.PI/180);
             float xRad = xRot * (Mth.PI/180);
 
             RandomSource randomSource = player.getRandom();
 
-            float rad = (float) Mth.atan2(ovenCamera.intensity,1);
-            float wave = Mth.sin(ovenCamera.endTick - player.tickCount);
+            float rad = (float) Mth.atan2(ovenCamera.intensity(),1);
+            float wave = Mth.sin(ovenCamera.endTick() - player.tickCount);
 
-            float randomnessYRot = randomSource.nextBoolean() ? randomSource.nextFloat() : randomSource.nextFloat() * -1;
-            float randomnessXRot = randomSource.nextBoolean() ? randomSource.nextFloat() : randomSource.nextFloat() * -1;
+            float randomnessYRot = randomSource.nextBoolean() ? randomSource.nextFloat() : -randomSource.nextFloat();
+            float randomnessXRot = randomSource.nextBoolean() ? randomSource.nextFloat() : -randomSource.nextFloat();
 
             float yDegree = (yRad + ( rad * wave ) * randomnessYRot ) * (180/Mth.PI);
             float xDegree = (xRad + ( rad * wave ) * randomnessXRot ) * (180/Mth.PI);

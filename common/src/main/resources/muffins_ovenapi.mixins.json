@@ -7,11 +7,15 @@
   "mixins": [
     "attack.PlayerMixin",
     "dripstone.PointedDripstoneBlockMixin",
+    "fog.FogRendererMixin",
+    "goalModify.MobMixin",
     "travelState.LivingEntityMixin"
   ],
   "client": [
     "attack.MinecraftMixin",
     "camera.CameraMixin",
+    "fog.FogRendererAccessor",
+    "fog.GameRendererAccessor",
     "modelRenderState.HumanoidModelMixin"
   ],
   "server": [],
