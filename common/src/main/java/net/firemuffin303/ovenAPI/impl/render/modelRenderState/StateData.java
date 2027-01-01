@@ -1,4 +1,4 @@
-package net.firemuffin303.ovenAPI.impl.modelRenderState;
+package net.firemuffin303.ovenAPI.impl.render.modelRenderState;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.HumanoidArm;

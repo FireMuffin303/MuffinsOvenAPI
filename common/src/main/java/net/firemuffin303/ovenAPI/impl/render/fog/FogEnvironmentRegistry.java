@@ -1,4 +1,4 @@
-package net.firemuffin303.ovenAPI.impl.fog;
+package net.firemuffin303.ovenAPI.impl.render.fog;
 
 import net.firemuffin303.ovenAPI.mixin.fog.FogRendererAccessor;
 import net.firemuffin303.ovenAPI.mixin.fog.GameRendererAccessor;

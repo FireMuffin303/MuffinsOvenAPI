@@ -6,6 +6,7 @@ import net.firemuffin303.ovenAPI.MuffinsOvenAPICommon;
 import net.firemuffin303.ovenAPI.api.OvenMath;
 import net.firemuffin303.ovenAPI.api.command.CommandHandler;
 import net.firemuffin303.ovenAPI.api.command.CommandRegistry;
+import net.firemuffin303.ovenAPI.impl.attachment.AttachmentWrapper;
 import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
 import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.firemuffin303.ovenAPI.network.camera.CameraShakePacket;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec2;
 public class CameraAPI {
 
     //TODO: Axis specific shake
-    public static final Identifier CAMERA_SHAKE = DataAttachment.create(MuffinsOvenAPICommon.createID("camera"),new DataAttachment.Builder<>(new OvenCamera()));
+    public static final AttachmentWrapper<OvenCamera> CAMERA_SHAKE = DataAttachment.create(MuffinsOvenAPICommon.createID("camera"),new DataAttachment.Builder<>(new OvenCamera()));
 
     public static void init(){
         CommonPacketHelper.registerServerToClientPacket(CameraShakePacket.TYPE,CameraShakePacket.STREAM_CODEC,
@@ -34,8 +35,7 @@ public class CameraAPI {
                     float startTick = player.tickCount;
                     float end = player.tickCount + packet.time() * 20;
 
-                    DataAttachment.setData(player,CAMERA_SHAKE, new OvenCamera(intensity,intensity,startTick,end));
-
+                    CAMERA_SHAKE.setData(player,new OvenCamera(intensity,intensity,startTick,end));
                 });
 
 
@@ -71,15 +71,15 @@ public class CameraAPI {
     }
 
     public static void tick(LocalPlayer player){
-        OvenCamera ovenCamera = (OvenCamera) DataAttachment.getData(player,CAMERA_SHAKE).getOrDefault(new OvenCamera());
+        OvenCamera ovenCamera = CAMERA_SHAKE.getOrDefault(player,new OvenCamera());
         if(ovenCamera.tickTimer() > 0 && ovenCamera.endTick() > ovenCamera.tickTimer() && player.tickCount < ovenCamera.endTick()){
             float intensity = OvenMath.remap(ovenCamera.tickTimer(), ovenCamera.endTick(), ovenCamera.startIntensity(),0f,player.tickCount);
-            DataAttachment.setData(player,CAMERA_SHAKE,new OvenCamera(intensity, ovenCamera.startIntensity(), ovenCamera.tickTimer(), ovenCamera.endTick()));
+            CAMERA_SHAKE.setData(player, new OvenCamera(intensity, ovenCamera.startIntensity(), ovenCamera.tickTimer(), ovenCamera.endTick()) );
         }
     }
 
     public static Vec2 handleShake(float xRot, float yaw, LocalPlayer player) {
-        OvenCamera ovenCamera = (OvenCamera) DataAttachment.getData(player,CAMERA_SHAKE).getOrDefault(new OvenCamera());
+        OvenCamera ovenCamera = CAMERA_SHAKE.getOrDefault(player,new OvenCamera());
 
         if(ovenCamera.tickTimer() > 0 && ovenCamera.endTick() > ovenCamera.tickTimer() && player.tickCount < ovenCamera.endTick()){
             float yRad = yaw * (Mth.PI/180);

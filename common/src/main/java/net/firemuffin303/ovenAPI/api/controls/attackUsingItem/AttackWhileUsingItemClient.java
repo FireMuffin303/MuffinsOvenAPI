@@ -1,4 +1,4 @@
-package net.firemuffin303.ovenAPI.impl.attacking;
+package net.firemuffin303.ovenAPI.api.controls.attackUsingItem;
 
 import net.firemuffin303.ovenAPI.network.AttackWhileUsingItemPacket;
 import net.firemuffin303.ovenAPI.network.CommonPacketHelper;

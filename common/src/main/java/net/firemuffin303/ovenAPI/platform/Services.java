@@ -1,10 +1,7 @@
 package net.firemuffin303.ovenAPI.platform;
 
 import net.firemuffin303.ovenAPI.Constants;
-import net.firemuffin303.ovenAPI.platform.services.IAttachmentHelper;
-import net.firemuffin303.ovenAPI.platform.services.IPacketHelper;
-import net.firemuffin303.ovenAPI.platform.services.IPlatformHelper;
-import net.firemuffin303.ovenAPI.platform.services.IRegistrationHelper;
+import net.firemuffin303.ovenAPI.platform.services.*;
 
 import java.util.ServiceLoader;
 
@@ -19,7 +16,7 @@ public class Services {
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
     public static final IRegistrationHelper REGISTRATION = load(IRegistrationHelper.class);
     public static final IPacketHelper COMMON_PACKET_HELPER = load(IPacketHelper.class);
-    public static final IAttachmentHelper ATTACHMENT_HELPER = load(IAttachmentHelper.class);
+    public static final IDataHelper DATA_HELPER = load(IDataHelper.class);
 
     // This code is used to load a service for the current environment. Your implementation of the service must be defined
     // manually by including a text file in META-INF/services named with the fully qualified class name of the service.

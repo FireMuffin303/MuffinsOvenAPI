@@ -1,7 +1,6 @@
 package net.firemuffin303.testingGround;
 
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import net.firemuffin303.ovenAPI.api.controls.scrolling.MouseScrollManager;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneBehaviorRegistry;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneStateFluid;
 import net.firemuffin303.ovenAPI.api.dripstone.DripstoneTransferBehavior;
@@ -10,17 +9,18 @@ import net.firemuffin303.ovenAPI.api.goalModify.MobGoalModifyRegistry;
 import net.firemuffin303.ovenAPI.api.modelRender.ModelRenderStateRegistry;
 import net.firemuffin303.ovenAPI.api.travelState.TravelState;
 import net.firemuffin303.ovenAPI.api.travelState.TravelStateRegistry;
+import net.firemuffin303.ovenAPI.impl.attachment.AttachmentWrapper;
 import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
-import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
-import net.firemuffin303.ovenAPI.impl.fog.FogEnvironmentRegistry;
+import net.firemuffin303.ovenAPI.api.controls.attackUsingItem.AttackWhileUsingItem;
+import net.firemuffin303.ovenAPI.impl.render.fog.FogEnvironmentRegistry;
 import net.firemuffin303.ovenAPI.network.CommonPacketHelper;
 import net.firemuffin303.ovenAPI.network.camera.CameraShakePacket;
+import net.firemuffin303.testingGround.chargeTimer.ChargeTimerAttachment;
 import net.firemuffin303.testingGround.registry.ChargeFogEnvironment;
 import net.firemuffin303.testingGround.registry.ModBlocks;
 import net.firemuffin303.testingGround.registry.ModItems;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,18 +45,10 @@ import java.util.OptionalDouble;
 public class TestingGroundMod {
     public static final String MODID = "muffins_tg";
 
-    public static final Identifier CHARGE_TIMER = DataAttachment.create(Identifier.fromNamespaceAndPath(MODID,"charge_timer"),
-            new DataAttachment.Builder<>(0).persistent(Codec.INT).sync(new StreamCodec<RegistryFriendlyByteBuf, Integer>() {
-        @Override
-        public Integer decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            return registryFriendlyByteBuf.readInt();
-        }
-
-        @Override
-        public void encode(RegistryFriendlyByteBuf o, Integer integer) {
-            o.writeInt(integer);
-        }
-    }));
+    public static final AttachmentWrapper<ChargeTimerAttachment> CHARGE_TIMER = DataAttachment.create(Identifier.fromNamespaceAndPath(MODID,"charge_timer"),
+            new DataAttachment.Builder<>(new ChargeTimerAttachment())
+                    .persistent(ChargeTimerAttachment.CODEC)
+                    .sync(ChargeTimerAttachment.STREAM));
 
     public static void init(){
         ModBlocks.BLOCKS.init();
@@ -69,8 +61,8 @@ public class TestingGroundMod {
             public InteractionResult attackWhileUsingItem(Level level, Player player, InteractionHand hand, ItemStack usingItem, int remainingTicks, int tickUsingItem) {
                 if(usingItem.is(Items.SHIELD) && tickUsingItem >= 20){
 
-                    int value = (int)DataAttachment.getData(player,CHARGE_TIMER).getOrDefault(0);
-                    DataAttachment.setData(player,CHARGE_TIMER,value + 20);
+                    int value = CHARGE_TIMER.getOrDefault(player,new ChargeTimerAttachment()).timer();
+                    CHARGE_TIMER.setData(player,new ChargeTimerAttachment(value + 20));
 
                     player.setDeltaMovement(player.getDeltaMovement().add(Vec3.Y_AXIS).scale(0.5f));
                     if(player instanceof ServerPlayer serverPlayer){
@@ -87,9 +79,7 @@ public class TestingGroundMod {
         MobGoalModifyRegistry.register(new MobGoalModifyEvent() {
             @Override
             public <T extends Mob> void modify(EntityType<T> entityType, GoalSelector goalSelector, GoalSelector targetSelector) {
-                if(entityType == EntityTypes.ZOMBIE){
-                    LogUtils.getLogger().info("{}",goalSelector.getAvailableGoals());
-                }
+
             }
         });
 
@@ -111,14 +101,14 @@ public class TestingGroundMod {
         TravelStateRegistry.register(new TravelState() {
             @Override
             public boolean shouldTravel(LivingEntity livingEntity, Vec3 input) {
-                return (int) DataAttachment.getData(livingEntity,CHARGE_TIMER).getOrDefault(0) > 0;
+                return CHARGE_TIMER.getOrDefault(livingEntity,new ChargeTimerAttachment()).timer() > 0;
             }
 
             @Override
             public void travel(LivingEntity livingEntity, Vec3 input) {
                 livingEntity.move(MoverType.SELF,livingEntity.getDeltaMovement().add(new Vec3(0,0.1f,0)));
-                int value = (int) DataAttachment.getData(livingEntity,CHARGE_TIMER).getOrDefault(0);
-                DataAttachment.setData(livingEntity,CHARGE_TIMER,value - 1);
+                int value = CHARGE_TIMER.getOrDefault(livingEntity,new ChargeTimerAttachment()).timer();
+                CHARGE_TIMER.setData(livingEntity,new ChargeTimerAttachment(value - 1));
             }
         });
 
@@ -152,5 +142,17 @@ public class TestingGroundMod {
                 return false;
             }
         },Fluids.LAVA);
+
+        MouseScrollManager.register(new MouseScrollManager.MouseScrollEvent() {
+            @Override
+            public InteractionResult scroll(double wheel, float step, LocalPlayer player) {
+                if(player.isUsingItem() && player.getUseItem().is(Items.SPYGLASS)){
+                    return InteractionResult.SUCCESS;
+                }
+
+                return InteractionResult.PASS;
+            }
+        });
+
     }
 }

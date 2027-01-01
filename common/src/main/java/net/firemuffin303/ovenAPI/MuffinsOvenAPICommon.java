@@ -4,8 +4,9 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.firemuffin303.ovenAPI.api.command.CommandHandler;
 import net.firemuffin303.ovenAPI.api.command.CommandRegistry;
-import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItem;
+import net.firemuffin303.ovenAPI.api.controls.attackUsingItem.AttackWhileUsingItem;
 import net.firemuffin303.ovenAPI.impl.camera.CameraAPI;
+import net.firemuffin303.ovenAPI.impl.shoulder.EntityOnShoulderManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -24,49 +25,8 @@ public class MuffinsOvenAPICommon {
     public static void init() {
         AttackWhileUsingItem.init();
         CameraAPI.init();
+        EntityOnShoulderManager.init();
 
-        CommandRegistry.register(new CommandHandler() {
-            @Override
-            public void handle(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection selection) {
-                dispatcher.register(
-                        Commands.literal("ovenAPI:shoulder")
-                                .then(Commands.literal("set")
-                                        .then(Commands.argument("player",EntityArgument.player())
-                                                .then(Commands.literal("left")
-                                                        .then(Commands.argument("entity", EntityArgument.entity())
-                                                                .executes(context -> {
-                                                                    return Command.SINGLE_SUCCESS;
-                                                                })
-                                                        )
-                                                )
-                                                .then(Commands.literal("right")
-                                                        .then(Commands.argument("entity", EntityArgument.entity())
-                                                                .executes(context -> {
-                                                                    return Command.SINGLE_SUCCESS;
-                                                                })
-                                                        )
-                                                )
-                                        )
-                                )
-                                .then(Commands.literal("unset")
-                                        .then(Commands.argument("player",EntityArgument.player())
-                                                .then(Commands.literal("left")
-                                                        .executes(context -> {
-                                                            return Command.SINGLE_SUCCESS;
-                                                        })
-                                                )
-                                                .then(Commands.literal("right")
-                                                        .executes(context -> {
-                                                            return Command.SINGLE_SUCCESS;
-                                                        })
-                                                )
-                                        )
-                                )
-                );
-
-
-            }
-        });
     }
 
     public static Identifier createID(String id){

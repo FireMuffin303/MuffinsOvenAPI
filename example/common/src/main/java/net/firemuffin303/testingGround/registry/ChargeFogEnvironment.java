@@ -2,6 +2,7 @@ package net.firemuffin303.testingGround.registry;
 
 import net.firemuffin303.ovenAPI.impl.attachment.DataAttachment;
 import net.firemuffin303.testingGround.TestingGroundMod;
+import net.firemuffin303.testingGround.chargeTimer.ChargeTimerAttachment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -28,7 +29,7 @@ public class ChargeFogEnvironment extends FogEnvironment {
 
     @Override
     public boolean isApplicable(@Nullable FogType fogType, Entity entity) {
-        int chargeTime = (int) DataAttachment.getData(entity, TestingGroundMod.CHARGE_TIMER).getOrDefault(0);
+        int chargeTime = TestingGroundMod.CHARGE_TIMER.getOrDefault(entity,new ChargeTimerAttachment()).timer();
         if(entity instanceof LivingEntity livingEntity){
             ItemStack itemStack = livingEntity.getMainHandItem();
             return chargeTime > 0;

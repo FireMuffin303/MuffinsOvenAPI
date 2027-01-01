@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.firemuffin303.ovenAPI.api.modelRender.FirstPersonRenderState;
 import net.firemuffin303.ovenAPI.api.modelRender.ModelRenderStateRegistry;
-import net.firemuffin303.ovenAPI.impl.modelRenderState.StateData;
+import net.firemuffin303.ovenAPI.impl.render.modelRenderState.StateData;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;

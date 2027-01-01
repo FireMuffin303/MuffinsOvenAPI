@@ -5,20 +5,11 @@ import net.firemuffin303.ovenAPI.platform.Services;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 
 public class DataAttachment {
 
-    public static <T> Identifier create(Identifier identifier,Builder<T> builder){
-        return Services.ATTACHMENT_HELPER.register(identifier,builder);
-    }
-
-    public static <T> AttachmentWrapper<T> getData(Entity entity,Identifier identifier){
-        return Services.ATTACHMENT_HELPER.getAttachment(entity, identifier);
-    }
-
-    public static <T> void setData(Entity entity,Identifier identifier,T data){
-        Services.ATTACHMENT_HELPER.setData(entity,identifier,data);
+    public static <T> AttachmentWrapper<T> create(Identifier identifier,Builder<T> builder){
+        return Services.DATA_HELPER.registerAttachment(identifier,builder);
     }
 
 

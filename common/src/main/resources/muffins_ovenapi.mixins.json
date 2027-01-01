@@ -9,6 +9,7 @@
     "dripstone.PointedDripstoneBlockMixin",
     "fog.FogRendererMixin",
     "goalModify.MobMixin",
+    "shoulder.ServerPlayerAccessor",
     "travelState.LivingEntityMixin"
   ],
   "client": [
@@ -16,7 +17,8 @@
     "camera.CameraMixin",
     "fog.FogRendererAccessor",
     "fog.GameRendererAccessor",
-    "modelRenderState.HumanoidModelMixin"
+    "modelRenderState.HumanoidModelMixin",
+    "mouseScroll.MouseHandlerMixin"
   ],
   "server": [],
   "injectors": {

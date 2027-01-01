@@ -1,6 +1,6 @@
 package net.firemuffin303.ovenAPI.mixin.attack;
 
-import net.firemuffin303.ovenAPI.impl.attacking.AttackWhileUsingItemClient;
+import net.firemuffin303.ovenAPI.api.controls.attackUsingItem.AttackWhileUsingItemClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;

@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.firemuffin303.ovenAPI.api.modelRender.FirstPersonRenderState;
 import net.firemuffin303.ovenAPI.api.modelRender.HumanoidModelRenderState;
-import net.firemuffin303.ovenAPI.impl.modelRenderState.StateData;
+import net.firemuffin303.ovenAPI.impl.render.modelRenderState.StateData;
 import net.firemuffin303.testingGround.registry.ModItems;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;

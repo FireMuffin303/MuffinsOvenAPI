@@ -1,6 +1,6 @@
 package net.firemuffin303.ovenAPI.mixin.fog;
 
-import net.firemuffin303.ovenAPI.impl.fog.FogEnvironmentRegistry;
+import net.firemuffin303.ovenAPI.impl.render.fog.FogEnvironmentRegistry;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import org.spongepowered.asm.mixin.Mixin;

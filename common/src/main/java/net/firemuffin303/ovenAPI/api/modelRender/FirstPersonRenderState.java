@@ -1,7 +1,7 @@
 package net.firemuffin303.ovenAPI.api.modelRender;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.firemuffin303.ovenAPI.impl.modelRenderState.StateData;
+import net.firemuffin303.ovenAPI.impl.render.modelRenderState.StateData;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
